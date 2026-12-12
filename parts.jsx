@@ -1,38 +1,47 @@
-export function Field({ label, hint, children }) {
-  return (
-    <div>
-      <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#8A9099]">{label}</p>
-      {hint ? <p className="mt-0.5 text-[11px] text-[#98A0A9]">{hint}</p> : null}
-      <div className="mt-2">{children}</div>
-    </div>
-  );
-}
+import { Link } from "@tanstack/react-router";
+import { Loader2 } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { returnToSearch } from "@/lib/authReturnTo";
 
-export function Chip({ active, onClick, children }) {
+// Small pieces the auth pages share.
+
+export function AuthError({ children }) {
+  if (!children) return null;
   return (
-    <button
-      type="button"
-      onClick={onClick}
-      className={`rounded-full border px-3.5 py-2 text-[12px] font-semibold transition-colors ${
-        active ? "border-[#007DFE] bg-[#EAF2FF] text-[#007DFE]" : "border-[#E2E8F0] bg-white text-[#5B6472]"
-      }`}
+    <div
+      role="alert"
+      className="mb-4 rounded-2xl border border-[#F6D3CF] bg-[#FDECEA] px-3.5 py-2.5 text-[11.5px] leading-relaxed text-[#C43B33]"
     >
       {children}
-    </button>
+    </div>
   );
 }
 
-export function MoneyInput({ value, onChange, placeholder = "0" }) {
+export function SubmitButton({ busy, busyLabel, children, ...props }) {
   return (
-    <div className="flex items-center gap-1 rounded-xl border border-[#E2E8F0] px-3 focus-within:border-[#007DFE]">
-      <span className="text-[13px] font-semibold text-[#8A9099]">₱</span>
-      <input
-        inputMode="numeric"
-        value={value}
-        onChange={(event) => onChange(event.target.value.replace(/[^0-9]/g, ""))}
-        placeholder={placeholder}
-        className="h-11 w-full bg-transparent text-[14px] font-medium text-[#0F172A] outline-none"
-      />
-    </div>
+    <Button
+      type="submit"
+      className="h-12 w-full rounded-full bg-gradient-to-r from-[#0A87FF] to-[#0062D6] text-[14px] font-semibold text-white shadow-[0_10px_22px_rgba(0,110,230,0.30)] hover:opacity-95 active:scale-[0.99]"
+      disabled={busy}
+      {...props}
+    >
+      {busy ? (
+        <>
+          <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden="true" />
+          {busyLabel}
+        </>
+      ) : (
+        children
+      )}
+    </Button>
+  );
+}
+
+// A link between auth screens that carries the way back (?returnTo=) along.
+export function AuthLink({ to, returnTo, className = "font-semibold text-[#007DFE] hover:underline", children }) {
+  return (
+    <Link to={to} search={returnToSearch(returnTo)} className={className}>
+      {children}
+    </Link>
   );
 }
